@@ -24,9 +24,9 @@ public class ProductRepository implements IRepository<ProductEntity> {
             tx.begin();
             // The "Upsert" Magic
             if (entity.getId() == null) {
-                em.persist(entity);
+                em.persist(entity); // to insert a new object into the database
             } else {
-                entity = em.merge(entity);
+                entity = em.merge(entity); // to update an object in the database
             }
             tx.commit();
             return entity;
@@ -71,14 +71,14 @@ public class ProductRepository implements IRepository<ProductEntity> {
 
     @Override
     public int deleteAll() {
-        EntityTransaction tx = em.getTransaction();
+        EntityTransaction tx = em.getTransaction(); // transaction so that it is all or nothing, it either deletes it all or nothing
         try {
             tx.begin();
             int deletedCount = em.createQuery("DELETE FROM ProductEntity").executeUpdate();
             tx.commit();
             return deletedCount;
         } catch (Exception e) {
-            if (tx.isActive()) tx.rollback();
+            if (tx.isActive()) tx.rollback(); // rollback puts things back to the way they were
             throw e;
         }
     }
